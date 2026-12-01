@@ -10,8 +10,8 @@
     "core": "6.6",
     "web": "6.6.1"
   },
-  "exporterTag": "v1.3.1",
-  "exporterDigest": "sha256:4233c06fcd2d62c37b9345228bc9f798b3a66d052b4955ec6a0e5b8825e20827",
+  "exporterTag": "v1.4.0",
+  "exporterDigest": "sha256:bd849cd5e0f7f89bf38943d7988c5facfd603d9813c4c089fcff8ed121f718bb",
   "runtimeEvidence": {
     "linux/amd64": "See docs/validation/stable-amd64-policy-final.json and the retained Talos/Cilium staging reports; scope, exact tested state and outcomes are in the reports.",
     "linux/arm64": "See docs/validation/stable-kubernetes135-arm64.json, stable-kubernetes136-arm64.json, stable-arm64-policy-final.json and stable-kind-ha-recovery.json; scope and outcomes are in each report."

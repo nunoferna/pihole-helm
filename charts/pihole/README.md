@@ -273,9 +273,9 @@ helm install pihole nunoferna/pihole \
 | metrics.dashboards.labelValue | string | `"1"` |  |
 | metrics.env | array | `[]` | Additional exporter variables. Scrape timing is controlled by Prometheus. Authentication uses the Pi-hole Secret unless PIHOLE_PASSWORD or PIHOLE_PASSWORD_FILE is supplied here. |
 | metrics.image.allowUnverified | bool | `false` |  |
-| metrics.image.digest | string | `"sha256:4233c06fcd2d62c37b9345228bc9f798b3a66d052b4955ec6a0e5b8825e20827"` |  |
+| metrics.image.digest | string | `"sha256:bd849cd5e0f7f89bf38943d7988c5facfd603d9813c4c089fcff8ed121f718bb"` |  |
 | metrics.image.pullPolicy | string | `"IfNotPresent"` |  |
-| metrics.image.tag | string | `"v1.3.1"` |  |
+| metrics.image.tag | string | `"v1.4.0"` |  |
 | metrics.nodeSelector | object | `{}` |  |
 | metrics.podAnnotations | object | `{}` |  |
 | metrics.resources.limits.cpu | string | `"50m"` |  |
