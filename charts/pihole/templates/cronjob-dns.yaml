@@ -27,7 +27,8 @@ spec:
           terminationGracePeriodSeconds: 1
           securityContext:
             runAsNonRoot: true
-            runAsUser: 1000
+            runAsUser: 10002
+            runAsGroup: 10002
             seccompProfile:
               type: RuntimeDefault
   {{- with .Values.imagePullSecrets }}

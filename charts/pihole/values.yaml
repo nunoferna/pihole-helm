@@ -1,5 +1,5 @@
 image:
-  repository: pihole/pihole
+  repository: docker.io/pihole/pihole
   pullPolicy: IfNotPresent
   tag: ""  # Defaults to appVersion
   # -- Explicit opt-out from the recorded image compatibility baseline.
@@ -969,7 +969,7 @@ metrics:
     # @schema type:string,null
     # -- (string) Container image for the Pi-hole metrics exporter.
     # @section -- Metrics
-    repository: ekofr/pihole-exporter
+    repository: docker.io/ekofr/pihole-exporter
     tag: v1.4.0
     allowUnverified: false
     digest: "sha256:bd849cd5e0f7f89bf38943d7988c5facfd603d9813c4c089fcff8ed121f718bb"
@@ -1012,6 +1012,8 @@ metrics:
   # @section -- Metrics
   podSecurityContext:
     runAsNonRoot: true
+    runAsUser: 10001
+    runAsGroup: 10001
     seccompProfile:
       type: RuntimeDefault
   # @schema type:object,null

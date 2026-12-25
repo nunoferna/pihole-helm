@@ -48,6 +48,24 @@ def environment(objects, kind="StatefulSet"):
 
 
 class ChartContract(unittest.TestCase):
+    def test_auxiliary_identities_and_optional_listener_ports(self):
+        objects = render({"metrics": {"enabled": True}, "monitoring": {"syntheticDns": {"enabled": True}}})
+        metrics = find(objects, "Deployment")["spec"]["template"]["spec"]
+        check = find(objects, "CronJob")["spec"]["jobTemplate"]["spec"]["template"]["spec"]
+        test = find(objects, "Pod")["spec"]
+        for spec, uid in ((metrics, 10001), (check, 10002), (test, 10003)):
+            context = spec["securityContext"]
+            self.assertTrue(context["runAsNonRoot"])
+            self.assertEqual(context["runAsUser"], uid)
+            self.assertEqual(context["runAsGroup"], uid)
+        self.assertEqual(test["securityContext"]["fsGroup"], test["securityContext"]["runAsGroup"])
+        self.assertTrue(all(port["containerPort"] >= 1024 for port in container(objects)["ports"]))
+        for name, port in (("dhcp", 67), ("dhcpv6", 547), ("ntp", 123)):
+            enabled = render({"services": {name: {"enabled": True}}})
+            ports = {p["name"]: p["containerPort"] for p in container(enabled)["ports"]}
+            self.assertEqual(ports[name], port)
+            self.assertEqual(find(enabled, "Service", "-" + name)["spec"]["ports"][0]["targetPort"], name)
+
     def test_service_values_migration(self):
         import importlib.util
         spec = importlib.util.spec_from_file_location("migrate_values", ROOT / "scripts/migrate-values.py")
@@ -163,7 +181,7 @@ class ChartContract(unittest.TestCase):
         for override in ({"tag": "unverified"}, {"digest": ""}):
             render({"image": override}, valid=False)
         objects = render({"image": {"allowUnverified": True, "tag": "custom", "digest": ""}})
-        self.assertEqual(container(objects)["image"], "pihole/pihole:custom")
+        self.assertEqual(container(objects)["image"], "docker.io/pihole/pihole:custom")
 
     def test_nodeport_modes(self):
         for explicit in (False, True):

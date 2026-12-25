@@ -58,8 +58,8 @@ helm install pihole nunoferna/pihole \
 |-----|------|---------|-------------|
 | metrics.dashboards.enabled | boolean | `false` | Whether to create Grafana dashboard resources for the Pi-hole metrics exporter. Requires metrics.service.enabled to be true. |
 | metrics.enabled | boolean | `false` | Whether to enable the Pi-hole metrics exporter. Provides Prometheus metrics on port 9617. Required for any metrics-related features (ServiceMonitor, Grafana dashboards, etc.). |
-| metrics.image.repository | string | `"ekofr/pihole-exporter"` | Container image for the Pi-hole metrics exporter. |
-| metrics.podSecurityContext | object | `{"runAsNonRoot":true,"seccompProfile":{"type":"RuntimeDefault"}}` | Pod security context for the metrics exporter. Defaults follow Pod Security Standards Restricted controls where compatible. |
+| metrics.image.repository | string | `"docker.io/ekofr/pihole-exporter"` | Container image for the Pi-hole metrics exporter. |
+| metrics.podSecurityContext | object | `{"runAsGroup":10001,"runAsNonRoot":true,"runAsUser":10001,"seccompProfile":{"type":"RuntimeDefault"}}` | Pod security context for the metrics exporter. Defaults follow Pod Security Standards Restricted controls where compatible. |
 | metrics.port | integer | `9617` | Port on which the metrics exporter will listen. |
 | metrics.priorityClassName | string | `""` | PriorityClass for the metrics exporter pod. Separate from the DNS priorityClassName so the exporter does not inherit resolver-level priority. |
 | metrics.securityContext | object | `{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":true,"runAsNonRoot":true,"seccompProfile":{"type":"RuntimeDefault"}}` | Container security context for the metrics exporter. Defaults follow Pod Security Standards Restricted controls. |
@@ -261,7 +261,7 @@ helm install pihole nunoferna/pihole \
 | image.allowUnverified | bool | `false` | Explicit opt-out from the recorded image compatibility baseline. |
 | image.digest | string | `"sha256:dfc42061ef48df869b8ac128ff7a5d4af021d113419ac1458995f100f870d026"` | Immutable multi-platform digest. Clear explicitly when testing another image. |
 | image.pullPolicy | string | `"IfNotPresent"` |  |
-| image.repository | string | `"pihole/pihole"` |  |
+| image.repository | string | `"docker.io/pihole/pihole"` |  |
 | image.tag | string | `""` |  |
 | imagePullSecrets | list | `[]` |  |
 | listeners | object | `{"dns":5353,"http":8080,"https":8443}` | Internal listener ports. Kubernetes Services retain their normal client ports. |

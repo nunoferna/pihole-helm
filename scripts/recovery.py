@@ -18,7 +18,7 @@ import uuid
 
 ROOT = Path(__file__).resolve().parents[1]
 BASELINE = json.loads((ROOT / "charts/pihole/files/compatibility.json").read_text())
-IMAGE = "pihole/pihole:" + BASELINE["dockerTag"] + "@" + BASELINE["digest"]
+IMAGE = "docker.io/pihole/pihole:" + BASELINE["dockerTag"] + "@" + BASELINE["digest"]
 
 BACKUP = r'''set -euo pipefail
 exec 9>/etc/pihole/.helm-policy.lock
@@ -47,7 +47,11 @@ RESTORE = r'''set -euo pipefail
 test -z "$(find /restore -mindepth 1 -maxdepth 1 ! -name lost+found -print -quit)" || { echo 'Restore PVC must be empty' >&2; exit 1; }
 touch /restore/.restore-incomplete
 tar -C /restore -xf -
-jq -e --arg image "$1" '.formatVersion==1 and .image==$image' /restore/.helm-backup.json >/dev/null
+# Older charts used Docker Hub shorthand. Preserve the full tag and digest.
+jq -e --arg image "$1" '
+  def canonical: sub("^docker[.]io/pihole/pihole:"; "pihole/pihole:");
+  .formatVersion == 1 and (.image | canonical) == ($image | canonical)
+' /restore/.helm-backup.json >/dev/null || { echo 'Backup format or image does not match restore target' >&2; exit 1; }
 test "$(pihole-FTL sqlite3 /restore/gravity.db 'PRAGMA integrity_check;')" = ok
 jq -e '.formatVersion==1 and (.owner|type=="string") and (.entries|type=="array")' /restore/.helm-policy-state.json >/dev/null
 chmod 600 /restore/.helm-policy-state.json

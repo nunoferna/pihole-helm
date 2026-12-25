@@ -3,7 +3,7 @@ name: Security release gate
 on:
   push:
     branches: [main]
-    paths: ['charts/**', 'scripts/validation/security-gate.py', '.github/workflows/trivy.yaml']
+    paths: ['charts/**', 'scripts/validation/security-gate.py', 'scripts/validation/manifest_images.py', '.github/workflows/trivy.yaml']
   workflow_call:
     inputs:
       tested-artifact:
@@ -32,7 +32,8 @@ jobs:
       - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5
         with:
           version: v4.3.3
-      - name: Prepare Python
+      - &prepare-python
+        name: Prepare Python
         run: |
           python3 -m venv /tmp/pihole-ci-python
           /tmp/pihole-ci-python/bin/pip install PyYAML==6.0.3
@@ -86,6 +87,7 @@ jobs:
       - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5
         with:
           version: v4.3.3
+      - *prepare-python
       - *prepare-scanner
       - name: Scan rendered Kubernetes resources by source template
         run: |
@@ -94,7 +96,9 @@ jobs:
             --set pihole.web.existingSecret=scan-fixture --set replicas=3 --set metrics.enabled=true \
             --set networkPolicy.enabled=true --set monitoring.syntheticDns.enabled=true \
             --output-dir "$rendered/charts"
-          "$RUNNER_TEMP/trivy" config "$rendered" --format json --output "$RUNNER_TEMP/config.json" --timeout 3m
+          policy=$(mktemp -d)
+          python3 scripts/validation/manifest_images.py "$rendered" > "$policy/registry.json"
+          "$RUNNER_TEMP/trivy" config "$rendered" --config-data "$policy" --format json --output "$RUNNER_TEMP/config.json" --timeout 3m
           jq -e 'any(.Results[]; .Type == "kubernetes" and (.Target | endswith("/templates/deployment.yaml")))' "$RUNNER_TEMP/config.json"
           "$RUNNER_TEMP/trivy" convert --format sarif --output "$RUNNER_TEMP/trivy-results.sarif" "$RUNNER_TEMP/config.json"
       - uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 # v4

@@ -219,15 +219,21 @@ spec:
               containerPort: {{ .Values.listeners.https }}
               protocol: TCP
 {{- end }}
+{{- if or .Values.services.dhcp.enabled .Values.pihole.ftl.dhcp.active }}
             - name: dhcp
               containerPort: 67
               protocol: UDP
+{{- end }}
+{{- if or .Values.services.dhcpv6.enabled .Values.pihole.ftl.dhcp.ipv6 }}
             - name: dhcpv6
               containerPort: 547
               protocol: UDP
+{{- end }}
+{{- if or .Values.services.ntp.enabled .Values.pihole.ftl.ntp.ipv4.active .Values.pihole.ftl.ntp.ipv6.active }}
             - name: ntp
               containerPort: 123
               protocol: UDP
+{{- end }}
 
           startupProbe:
             {{- include "pihole.dnsProbe" (dict "root" . "requirePolicy" true) | nindent 12 }}
