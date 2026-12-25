@@ -1,6 +1,9 @@
 name: Security release gate
 
 on:
+  push:
+    branches: [main]
+    paths: ['charts/**', 'scripts/validation/security-gate.py', '.github/workflows/trivy.yaml']
   workflow_call:
     inputs:
       tested-artifact:
@@ -15,6 +18,10 @@ permissions:
 
 jobs:
   scan:
+    permissions:
+      contents: read
+    # Main pushes already scan the packaged chart through lint-test.yaml.
+    if: github.event_name != 'push' || inputs.tested-artifact
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -25,11 +32,14 @@ jobs:
       - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5
         with:
           version: v4.3.3
-      - name: Prepare Python and pinned scanner
+      - name: Prepare Python
         run: |
           python3 -m venv /tmp/pihole-ci-python
           /tmp/pihole-ci-python/bin/pip install PyYAML==6.0.3
           echo /tmp/pihole-ci-python/bin >> "$GITHUB_PATH"
+      - &prepare-scanner
+        name: Install pinned Trivy
+        run: |
           curl -fL --retry 3 --output "$RUNNER_TEMP/trivy.tar.gz" https://github.com/aquasecurity/trivy/releases/download/v0.76.2/trivy_0.76.2_Linux-64bit.tar.gz
           echo "bc0fc726e017b8927a62b2d3531d7a84ee01769daf5c99ed866dced54089fdbf  $RUNNER_TEMP/trivy.tar.gz" | sha256sum --check
           tar -xzf "$RUNNER_TEMP/trivy.tar.gz" -C "$RUNNER_TEMP" trivy
@@ -63,3 +73,31 @@ jobs:
             ${{ runner.temp }}/security-reports/*.json
             ${{ runner.temp }}/security-summary.json
           if-no-files-found: error
+
+  trivy-scan:
+    # Keep the original job ID and SARIF category for alert continuity.
+    if: github.ref == 'refs/heads/main' && !inputs.tested-artifact
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5
+        with:
+          version: v4.3.3
+      - *prepare-scanner
+      - name: Scan rendered Kubernetes resources by source template
+        run: |
+          rendered=$(mktemp -d)
+          helm template security charts/pihole --namespace security \
+            --set pihole.web.existingSecret=scan-fixture --set replicas=3 --set metrics.enabled=true \
+            --set networkPolicy.enabled=true --set monitoring.syntheticDns.enabled=true \
+            --output-dir "$rendered/charts"
+          "$RUNNER_TEMP/trivy" config "$rendered" --format json --output "$RUNNER_TEMP/config.json" --timeout 3m
+          jq -e 'any(.Results[]; .Type == "kubernetes" and (.Target | endswith("/templates/deployment.yaml")))' "$RUNNER_TEMP/config.json"
+          "$RUNNER_TEMP/trivy" convert --format sarif --output "$RUNNER_TEMP/trivy-results.sarif" "$RUNNER_TEMP/config.json"
+      - uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 # v4
+        with:
+          sarif_file: ${{ runner.temp }}/trivy-results.sarif
+          category: helm-misconfigurations

@@ -156,10 +156,14 @@ class ReleaseContract(unittest.TestCase):
         objects = [o for o in yaml.safe_load_all(rendered) if o]
         finding = {'ID': 'KSV014', 'Message': "Container 'pihole' of StatefulSet 'security-pihole' should set 'securityContext.readOnlyRootFilesystem' to true"}
         self.assertTrue(module.accepted_manifest_finding(finding, objects))
+        finding['ID'] = 'KSV-0014'
+        self.assertTrue(module.accepted_manifest_finding(finding, objects))
         finding['Message'] = "Container 'metrics' of Deployment 'security-pihole-metrics' should set 'securityContext.readOnlyRootFilesystem' to true"
         self.assertFalse(module.accepted_manifest_finding(finding, objects))
         artifact = next(o for o in objects if o['kind'] == 'ConfigMap' and 'policy.json' in o.get('data', {}))
         finding = {'ID': 'AVD-KSV-0109', 'Message': "ConfigMap '" + artifact['metadata']['name'] + "' in 'security' namespace stores secrets in key(s) or value(s) '{\"    response=$(jq -nc --rawfile password /etc/pihole/cli_pw '{password\"}'"}
+        self.assertTrue(module.accepted_manifest_finding(finding, objects))
+        finding['ID'] = 'KSV-0109'
         self.assertTrue(module.accepted_manifest_finding(finding, objects))
         artifact['data']['password'] = 'must-fail'
         self.assertFalse(module.accepted_manifest_finding(finding, objects))

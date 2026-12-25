@@ -101,6 +101,10 @@ jobs:
 
   security:
     needs: build
+    # GitHub validates every job in the reusable workflow, including skipped jobs.
+    permissions:
+      contents: read
+      security-events: write
     uses: ./.github/workflows/trivy.yaml
     with:
       tested-artifact: true

@@ -4,7 +4,9 @@ Run `scripts/validation/security-gate.py --reports /tmp/pihole-security --output
 
 Trivy's embedded Helm renderer cannot evaluate this chart's compatibility file reliably and can report success after skipping the chart. This is why the gate scans Helm-rendered Kubernetes YAML and checks that resources were inspected.
 
-Two manifest findings have narrowly scoped exceptions in the gate:
+GitHub Code Scanning receives the full Trivy manifest report on chart pushes to `main`, Monday scans and manual runs of **Security release gate** on `main`. The `trivy-scan` job renders each template separately so findings link to the source template. Line numbers refer to rendered YAML. Verify the latest `helm-misconfigurations` analysis commit when reviewing alerts. Release exceptions remain visible in that report.
+
+Two manifest findings have narrowly scoped exceptions in the gate. Trivy also reports KSV014 as `KSV-0014` and AVD-KSV-0109 as `KSV-0109`.
 
 | Finding | Accepted scope and reason |
 | --- | --- |
