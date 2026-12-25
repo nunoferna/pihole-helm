@@ -18,6 +18,8 @@ permissions:
 
 jobs:
   scan:
+    permissions:
+      contents: read
     # Main pushes already scan the packaged chart through lint-test.yaml.
     if: github.event_name != 'push' || inputs.tested-artifact
     runs-on: ubuntu-latest
