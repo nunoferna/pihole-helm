@@ -18,6 +18,31 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 class ReleaseContract(unittest.TestCase):
+    def test_restore_accepts_only_equivalent_docker_hub_references(self):
+        spec = importlib.util.spec_from_file_location('recovery', ROOT / 'scripts/recovery.py')
+        recovery = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(recovery)
+        pinned = recovery.IMAGE
+        legacy = pinned.removeprefix('docker.io/')
+        self.assertNotEqual(pinned, legacy)
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / 'source'
+            source.mkdir()
+            (source / '.helm-policy-state.json').write_text('{"formatVersion":1,"owner":"test","entries":[]}')
+            # Stub only SQLite integrity; exercise the actual restore metadata check.
+            command = 'pihole-FTL() { echo ok; }\n' + recovery.RESTORE.replace('/restore', './target')
+            for image in (pinned, legacy, 'other.example/' + legacy, legacy + '0', legacy.replace(':', ':other-', 1)):
+                with self.subTest(image=image):
+                    target = root / 'target'
+                    target.mkdir()
+                    (source / '.helm-backup.json').write_text(json.dumps({'formatVersion': 1, 'image': image}))
+                    archive = subprocess.check_output(['tar', '-C', str(source), '-cf', '-', '.'])
+                    result = subprocess.run(['bash', '-ec', command, 'restore', pinned], cwd=root,
+                                            input=archive, capture_output=True)
+                    self.assertEqual(result.returncode == 0, image in (pinned, legacy), result.stderr)
+                    shutil.rmtree(target)
+
     def test_prerelease_promotion_is_explicit(self):
         spec = importlib.util.spec_from_file_location('bump_version', ROOT / 'scripts/bump-version.py')
         module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
