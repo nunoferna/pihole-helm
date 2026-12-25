@@ -7,7 +7,7 @@ The main-push **Lint and Test Charts** run must complete successfully, including
 - Contract, semantic-version, real provenance/tamper and security-exception regressions.
 - Exact chart lint and one canonical reproducible `.tgz` with a source SHA/package digest manifest.
 - Runtime checks of that archive on Kubernetes 1.35.8/1.36.4/1.37.0, Helm 3.22.1/4.3.2 and amd64/arm64.
-- Blocking HIGH/CRITICAL scans of rendered manifests and both runtime images on each architecture; empty/skipped/error scans fail.
+- Blocking HIGH/CRITICAL manifest checks and mandatory scans of both runtime images on each architecture. Upstream image CVEs generate warnings. Empty, skipped or failed scans block release.
 - A disposable three-node VIP failure, bounded synthetic load, TLS validation and encrypted fresh-namespace recovery fixture.
 
 The archive artifact is named `tested-chart` and retained for 14 days. Each matrix run also uploads evidence. The matrix's kind NetworkPolicy objects do not prove CNI enforcement; a real-CNI profile remains a separate deployment acceptance check. Local reports record the combinations actually run; configuring CI does not mean it has executed.

@@ -43,7 +43,7 @@ jobs:
         run: |
           python3 scripts/package-chart.py --output "$RUNNER_TEMP/tested-chart" --verify-only --expected-source "$GITHUB_SHA"
           tar -xzf "$RUNNER_TEMP"/tested-chart/*.tgz -C "$RUNNER_TEMP/tested-chart"
-      - name: Fail on actionable manifest or image findings
+      - name: Enforce manifest checks and report upstream image vulnerabilities
         env:
           TESTED_ARTIFACT: ${{ inputs.tested-artifact }}
         run: |

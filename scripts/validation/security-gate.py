@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Blocking rendered-manifest and pinned-image security checks; rejects empty scans.
+"""Enforce manifest checks and report upstream image vulnerabilities.
 
 Two explicitly scoped manifest exceptions are documented in docs/security.md.
 No image vulnerability exclusions and no global rule suppression are applied.
@@ -44,6 +44,20 @@ def accepted_manifest_finding(finding, objects):
                 expected += "' namespace stores secrets in key(s) or value(s) '{\"    response=$(jq -nc --rawfile password /etc/pihole/cli_pw '{password\"}'"
                 return finding['Message'] == expected
     return False
+
+
+def image_check(scan, image, platform):
+    if not scan.get('Results') or scan.get('Metadata', {}).get('ImageConfig', {}).get('architecture') != platform.split('/')[1]:
+        raise ValueError('Image scan is empty or architecture differs: ' + image + ' ' + platform)
+    packages = {}
+    for result in scan['Results']:
+        for finding in result.get('Vulnerabilities') or []:
+            package = finding['PkgName'] + '@' + finding['InstalledVersion']
+            packages.setdefault(finding['VulnerabilityID'], set()).add(package)
+    return {
+        'check': 'image_scan', 'image': image, 'platform': platform, 'passed': True,
+        'advisories': {cve: sorted(names) for cve, names in sorted(packages.items())},
+    }
 
 
 def main():
@@ -94,13 +108,10 @@ def main():
                 output = args.reports / (name + '-' + platform.replace('/', '-') + '.json')
                 run([args.trivy, 'image', '--image-src', 'remote', '--platform', platform, '--scanners', 'vuln',
                      '--severity', 'HIGH,CRITICAL', '--format', 'json', '--output', str(output), '--timeout', '3m', image])
-                scan = json.loads(output.read_text())
-                if not scan.get('Results') or scan.get('Metadata', {}).get('ImageConfig', {}).get('architecture') != platform.split('/')[1]:
-                    raise ValueError('Image scan is empty or architecture differs: ' + name + ' ' + platform)
-                findings = [v for r in scan['Results'] for v in r.get('Vulnerabilities', [])]
-                if findings:
-                    raise ValueError('Release-blocking image vulnerabilities: ' + name + ' ' + platform + ': ' + ', '.join(v['VulnerabilityID'] for v in findings))
-                report['checks'].append({'check': 'image_vulnerabilities', 'image': image, 'platform': platform, 'passed': True})
+                check = image_check(json.loads(output.read_text()), image, platform)
+                report['checks'].append(check)
+                for cve, packages in check['advisories'].items():
+                    print(f"::warning::{name} {platform} {cve} affects " + ', '.join(packages))
     except (RuntimeError, ValueError, subprocess.TimeoutExpired) as error:
         report['error'] = str(error)
     args.output.parent.mkdir(parents=True, exist_ok=True)

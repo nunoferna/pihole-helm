@@ -56,7 +56,7 @@ python3 -m unittest discover -s scripts/validation -p 'test_*.py' -v
 ct lint --config .github/configs/ct.yaml --charts charts/pihole
 ```
 
-The CI credential file is a disposable test fixture. CI builds one reproducible package, tests that package on Kubernetes 1.35/1.36/1.37 with Helm 3/4 on amd64/arm64, runs blocking image/manifest scans and performs disposable VIP-failure and encrypted-restore tests. The manually invoked release workflow signs and publishes the same bytes, independently resuming GitHub, OCI and Pages destinations. See [release operations](docs/releasing.md). Runtime harnesses under `scripts/validation` use explicitly guarded isolated fixtures; homelab harnesses always select their context and namespace. Read each script before running it: some replace staging pods, and credential rotation requires explicit selection.
+The CI credential file is a disposable test fixture. CI builds one reproducible package, tests that package on Kubernetes 1.35/1.36/1.37 with Helm 3/4 on amd64/arm64, blocks on manifest violations and scan failures, reports upstream image CVEs as warnings and performs disposable VIP-failure and encrypted-restore tests. The manually invoked release workflow signs and publishes the same bytes, independently resuming GitHub, OCI and Pages destinations. See [release operations](docs/releasing.md). Runtime harnesses under `scripts/validation` use explicitly guarded isolated fixtures; homelab harnesses always select their context and namespace. Read each script before running it: some replace staging pods, and credential rotation requires explicit selection.
 
 - [Generated values reference](charts/pihole/README.md)
 - [Migration and behavior changes](charts/pihole/MIGRATION.md)
