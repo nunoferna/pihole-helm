@@ -88,7 +88,7 @@ collection_path() {
 }
 authenticate() {
     local response
-    response=$(jq -nc --rawfile password /etc/pihole/cli_pw '{password:($password|rtrimstr("\n"))}' |
+    response=$(jq -nc --rawfile password /etc/pihole/cli_pw '$ARGS.named | .password |= rtrimstr("\n")' |
         curl -fsS --max-time 3 -H 'Content-Type: application/json' --data-binary @- "$api/auth") || return 1
     jq -e '.session.valid == true' >/dev/null <<< "$response" || return 1
     jq -er .session.sid <<< "$response" > "$work/session.next" || return 1

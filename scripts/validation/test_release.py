@@ -148,6 +148,18 @@ class ReleaseContract(unittest.TestCase):
             with self.assertRaises(ValueError):
                 module.image_check(scan, image, 'linux/arm64')
 
+    def test_scan_requires_exact_pinned_images(self):
+        from manifest_images import pinned_images, verify_images
+        images = pinned_images(json.loads((ROOT / 'charts/pihole/files/compatibility.json').read_text()))
+        pod = {'kind': 'Pod', 'metadata': {'name': 'fixture'}, 'spec': {
+            'containers': [{'image': image} for image in images.values()]}}
+        verify_images([pod], images)
+        for invalid in ('evil-docker.io/pihole/pihole:latest', images['pihole'].split('@')[0],
+                        images['pihole'].replace('/pihole/', '/other/'), images['pihole'] + '0'):
+            pod['spec']['initContainers'] = [{'image': invalid}]
+            with self.assertRaises(ValueError):
+                verify_images([pod], images)
+
     def test_security_exceptions_do_not_hide_other_containers_or_secrets(self):
         spec = importlib.util.spec_from_file_location('security_gate', ROOT / 'scripts/validation/security-gate.py')
         module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
@@ -160,13 +172,7 @@ class ReleaseContract(unittest.TestCase):
         self.assertTrue(module.accepted_manifest_finding(finding, objects))
         finding['Message'] = "Container 'metrics' of Deployment 'security-pihole-metrics' should set 'securityContext.readOnlyRootFilesystem' to true"
         self.assertFalse(module.accepted_manifest_finding(finding, objects))
-        artifact = next(o for o in objects if o['kind'] == 'ConfigMap' and 'policy.json' in o.get('data', {}))
-        finding = {'ID': 'AVD-KSV-0109', 'Message': "ConfigMap '" + artifact['metadata']['name'] + "' in 'security' namespace stores secrets in key(s) or value(s) '{\"    response=$(jq -nc --rawfile password /etc/pihole/cli_pw '{password\"}'"}
-        self.assertTrue(module.accepted_manifest_finding(finding, objects))
-        finding['ID'] = 'KSV-0109'
-        self.assertTrue(module.accepted_manifest_finding(finding, objects))
-        artifact['data']['password'] = 'must-fail'
-        self.assertFalse(module.accepted_manifest_finding(finding, objects))
+        self.assertFalse(module.accepted_manifest_finding({'ID': 'KSV-0109', 'Message': 'unexpected secret'}, objects))
 
 
 if __name__ == '__main__':

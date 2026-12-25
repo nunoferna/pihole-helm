@@ -17,9 +17,9 @@ spec:
   restartPolicy: Never
   securityContext:
     runAsNonRoot: true
-    runAsUser: 1000
-    runAsGroup: 1000
-    fsGroup: 1000
+    runAsUser: 10003
+    runAsGroup: 10003
+    fsGroup: 10003
     seccompProfile:
       type: RuntimeDefault
   {{- with .Values.imagePullSecrets }}
