@@ -196,7 +196,7 @@ print('Service TLS, CA trust and hostname checks passed')
         provision(namespace)
         body = 'blocked.ha.invalid\n' + ''.join(f'deny-{i:06}.invalid\n' for i in range(1, args.list_domains + 1))
         checksum = hashlib.sha256(body.encode()).hexdigest()
-        seed = 'set -eu; : > /etc/pihole/adlists.list; mkdir -p /etc/pihole/helm-snapshots; { printf "blocked.ha.invalid\\n"; '
+        seed = 'set -eu; mkdir -p /etc/pihole/helm-snapshots; { printf "blocked.ha.invalid\\n"; '
         seed += "awk 'BEGIN {for(i=1;i<=" + str(args.list_domains) + ";i++) printf \"deny-%06d.invalid\\n\",i}'; } > /etc/pihole/helm-snapshots/" + checksum + '.txt'
         values = {'fullnameOverride': 'pihole-ha', 'replicas': 2,
                   'pihole': {'web': {'existingSecret': 'web'}, 'lists': {'adlists': [

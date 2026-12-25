@@ -130,9 +130,11 @@ def main():
         created = True
         password = secrets.token_urlsafe(32)
         kube('create', '-f', '-', input=json.dumps({'apiVersion': 'v1', 'kind': 'Secret', 'metadata': {'name': 'fixture-password', 'namespace': NS}, 'stringData': {'password': password}}))
-        values = {'replicas': 1, 'persistence': {'etcPihole': {'enabled': False}}, 'pihole': {'web': {'existingSecret': 'fixture-password'}, 'ftl': {'dns': {'upstreams': ['192.0.2.53'], 'hosts': ['192.0.2.42 health.fixture.invalid', '192.0.2.43 owned.fixture.invalid', '192.0.2.44 manual.fixture.invalid']}}}, 'probes': {'dns': {'name': 'health.fixture.invalid', 'expectedAddress': '192.0.2.42'}}, 'metrics': {'enabled': True}, 'networkPolicy': {'enabled': True}, 'monitoring': {'syntheticDns': {'enabled': True, 'schedule': '0 0 1 1 *'}}, 'resources': {'limits': {'cpu': '1', 'memory': '512Mi'}}, 'networking': {'hostAliases': [{'ip': '192.0.2.1', 'hostnames': ['raw.githubusercontent.com', 'github.com']}]}, 'extraInitContainers': [{'name': 'seed', 'image': IMAGE, 'command': ['/bin/sh', '-c', ': > /etc/pihole/adlists.list'], 'volumeMounts': [{'name': 'etc-pihole', 'mountPath': '/etc/pihole'}]}], 'services': {'dns': {'type': 'ClusterIP'}}}
+        seed = 'if [ ! -e /etc/pihole/gravity.db ]; then /opt/pihole/gravity.sh --newdb; fi'
+        values = {'replicas': 1, 'persistence': {'etcPihole': {'enabled': False}}, 'pihole': {'web': {'existingSecret': 'fixture-password'}, 'ftl': {'dns': {'upstreams': ['192.0.2.53'], 'hosts': ['192.0.2.42 health.fixture.invalid', '192.0.2.43 owned.fixture.invalid', '192.0.2.44 manual.fixture.invalid']}}}, 'probes': {'dns': {'name': 'health.fixture.invalid', 'expectedAddress': '192.0.2.42'}}, 'metrics': {'enabled': True}, 'networkPolicy': {'enabled': True}, 'monitoring': {'syntheticDns': {'enabled': True, 'schedule': '0 0 1 1 *'}}, 'resources': {'limits': {'cpu': '1', 'memory': '512Mi'}}, 'networking': {'hostAliases': [{'ip': '192.0.2.1', 'hostnames': ['raw.githubusercontent.com', 'github.com']}]}, 'extraInitContainers': [{'name': 'seed', 'image': IMAGE, 'command': ['/bin/sh', '-ec', seed], 'volumeMounts': [{'name': 'etc-pihole', 'mountPath': '/etc/pihole'}]}], 'services': {'dns': {'type': 'ClusterIP'}}}
         if args.upgrade_from:
             previous = json.loads(args.upgrade_from.read_text())
+            values['extraInitContainers'][0]['command'] = ['/bin/sh', '-ec', ': > /etc/pihole/adlists.list']
             values['image'] = {'tag': previous['dockerTag'], 'digest': previous['digest'], 'allowUnverified': True}
             values['pihole']['lists'] = {'blacklist': [{'domain': 'owned.fixture.invalid'}]}
         with tempfile.TemporaryDirectory() as tmp:
@@ -170,6 +172,7 @@ def main():
                     require(execute('pihole-FTL', 'sqlite3', '/etc/pihole/gravity.db', 'PRAGMA integrity_check;').stdout.strip() == 'ok', 'upgraded gravity database integrity failed')
                     require(dns('owned.fixture.invalid') == '0.0.0.0', 'persisted filtering lost after image upgrade')
                     values.pop('image')
+                    values['extraInitContainers'][0]['command'] = ['/bin/sh', '-ec', seed]
                     values['pihole'].pop('lists')
                     upgrade()  # Reset to the clean current-image lifecycle fixture.
                     return {'from_tag': previous['dockerTag'], 'to_tag': BASELINE['dockerTag'], 'same_pod_volume_retained': True,

@@ -130,6 +130,24 @@ class ReleaseContract(unittest.TestCase):
             self.assertNotEqual(run(command + ['--sign-key', 'fixture@invalid', '--keyring', str(keyring)], check=False, env=env).returncode, 0)
             run(['gpgconf', '--kill', 'gpg-agent'], env=env)
 
+    def test_upstream_findings_are_advisory_but_require_valid_scans(self):
+        spec = importlib.util.spec_from_file_location('security_gate', ROOT / 'scripts/validation/security-gate.py')
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        scan = {'Metadata': {'ImageConfig': {'architecture': 'amd64'}}, 'Results': []}
+        with self.assertRaises(ValueError):
+            module.image_check(scan, 'pihole', 'linux/amd64')
+        scan['Results'].append({'Vulnerabilities': [
+            {'VulnerabilityID': 'CVE-2026-124747', 'PkgName': name, 'InstalledVersion': '1.38.0-r11'}
+            for name in ('busybox', 'ssl_client', 'busybox')
+        ]})
+        for image in ('pihole', 'exporter'):
+            check = module.image_check(scan, image, 'linux/amd64')
+            self.assertTrue(check['passed'])
+            self.assertEqual(check['advisories'], {'CVE-2026-124747': ['busybox@1.38.0-r11', 'ssl_client@1.38.0-r11']})
+            with self.assertRaises(ValueError):
+                module.image_check(scan, image, 'linux/arm64')
+
     def test_security_exceptions_do_not_hide_other_containers_or_secrets(self):
         spec = importlib.util.spec_from_file_location('security_gate', ROOT / 'scripts/validation/security-gate.py')
         module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)

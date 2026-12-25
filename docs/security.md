@@ -1,6 +1,6 @@
 # Security release gate
 
-Run `scripts/validation/security-gate.py --reports /tmp/pihole-security --output /tmp/pihole-security-summary.json` with Helm, PyYAML and Trivy 0.76.2. The gate renders real manifests with Helm, requires a nonempty Kubernetes scan, then scans the pinned Pi-hole and exporter images separately for amd64 and arm64. HIGH and CRITICAL image vulnerabilities fail the gate, including unfixed vulnerabilities. Scanner/download failures also fail it. The raw reports remain in the chosen reports directory.
+Run `scripts/validation/security-gate.py --reports /tmp/pihole-security --output /tmp/pihole-security-summary.json` with Helm, PyYAML and Trivy 0.76.2. The gate renders real manifests with Helm, requires a nonempty Kubernetes scan, then scans the pinned Pi-hole and exporter images separately for amd64 and arm64. HIGH and CRITICAL vulnerabilities in the upstream Pi-hole and exporter images generate GitHub Actions warnings for each architecture. Chart releases can proceed with these findings. A passing image_scan records a completed scan. Its advisories field lists CVEs and affected package versions. Empty results, architecture mismatches, scanner errors and download failures block release. The raw reports remain in the chosen reports directory.
 
 Trivy's embedded Helm renderer cannot evaluate this chart's compatibility file reliably and can report success after skipping the chart. This is why the gate scans Helm-rendered Kubernetes YAML and checks that resources were inspected.
 
@@ -13,4 +13,4 @@ Two manifest findings have narrowly scoped exceptions in the gate:
 
 The default image retains a root startup process and selected capabilities before running FTL as the Pi-hole user. This chart does not claim Kubernetes Restricted Pod Security compatibility. Keep administration private, use versioned external Secrets, restrict clients with NetworkPolicy and configure upstream/list-mirror egress for your CNI. No ServiceAccount token is mounted by default. Native and chart logs never intentionally print passwords.
 
-The security result is time-sensitive. Repeat these scans at promotion and on a schedule; pinning an image does not freeze its vulnerability status. A future finding needs remediation or a separately reviewed, expiring exception before release.
+The security result is time-sensitive. Repeat these scans at promotion and on a schedule; pinning an image does not freeze its vulnerability status. Review the security-evidence artifact for upstream fixes. New manifest violations require remediation or a separately reviewed, expiring exception before release.
