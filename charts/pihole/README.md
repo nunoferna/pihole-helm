@@ -1,6 +1,6 @@
 # pihole
 
-![Version: 2.1.0](https://img.shields.io/badge/Version-2.1.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 2026.11.0](https://img.shields.io/badge/AppVersion-2026.11.0-informational?style=flat-square)
+![Version: 2.1.1](https://img.shields.io/badge/Version-2.1.1-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 2026.12.0](https://img.shields.io/badge/AppVersion-2026.12.0-informational?style=flat-square)
 
 Pi-hole v6 DNS with independent replicas, verified policy snapshots and recovery tooling.
 
@@ -259,7 +259,7 @@ helm install pihole nunoferna/pihole \
 | extraVolumeMounts | list | `[]` | Additional DNS-container mounts, for example a read-only Secret containing a TLS PEM file. |
 | extraVolumes | list | `[]` |  |
 | image.allowUnverified | bool | `false` | Explicit opt-out from the recorded image compatibility baseline. |
-| image.digest | string | `"sha256:66c798d79a95c2691f280329c3611dba1746117c61c9f331907ca35a06a52778"` | Immutable multi-platform digest. Clear explicitly when testing another image. |
+| image.digest | string | `"sha256:dfc42061ef48df869b8ac128ff7a5d4af021d113419ac1458995f100f870d026"` | Immutable multi-platform digest. Clear explicitly when testing another image. |
 | image.pullPolicy | string | `"IfNotPresent"` |  |
 | image.repository | string | `"pihole/pihole"` |  |
 | image.tag | string | `""` |  |

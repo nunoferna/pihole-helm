@@ -24,15 +24,15 @@ The application contract is the complete Docker release, including its entrypoin
 
 | Item | Verified baseline | Release requirement |
 | --- | --- | --- |
-| Image | `docker.io/pihole/pihole:2026.11.0` | Pin the multi-platform index digest as a separate value |
-| Index digest | `sha256:66c798d79a95c2691f280329c3611dba1746117c61c9f331907ca35a06a52778` | Reverify when publishing the implementation |
-| Embedded components | FTL `v6.9`, Core `v6.6`, Web `v6.6.1` | Check running versions against the compatibility record |
+| Image | `docker.io/pihole/pihole:2026.12.0` | Pin the multi-platform index digest as a separate value |
+| Index digest | `sha256:dfc42061ef48df869b8ac128ff7a5d4af021d113419ac1458995f100f870d026` | Reverify when publishing the implementation |
+| Embedded components | FTL `v6.9.1`, Core `v6.7`, Web `v6.6.2` | Check running versions against the compatibility record |
 | Registry platforms | Linux amd64, arm64, arm/v6, arm/v7, 386, riscv64 | Initially certify amd64 and arm64; published image support alone does not certify chart support |
 | Exporter | `ekofr/pihole-exporter:v1.3.1`, index `sha256:4233c06fcd2d62c37b9345228bc9f798b3a66d052b4955ec6a0e5b8825e20827` | Authenticated multi-target scrape and stale-data behavior tested on amd64; extend release coverage |
 | Kubernetes | Proposed initial test matrix: supported 1.35, 1.36, 1.37 minors | Pin exact test versions; revisit support at each release |
 | Helm | Explicitly selected maintained Helm 3 and Helm 4 versions | Test both or narrow the published compatibility claim |
 
-Current component versions come from the [Docker release](https://github.com/pi-hole/docker-pi-hole/releases/tag/2026.11.0). Current digests and platforms were resolved directly through Docker Hub manifests; attestation entries with platform `unknown/unknown` are not runtime platforms. The proposed Kubernetes matrix follows the [upstream support schedule](https://kubernetes.io/releases/patch-releases/) as of the review date.
+Current component versions come from the [Docker release](https://github.com/pi-hole/docker-pi-hole/releases/tag/2026.12.0). Current digests and platforms were resolved directly through Docker Hub manifests; attestation entries with platform `unknown/unknown` are not runtime platforms. The proposed Kubernetes matrix follows the [upstream support schedule](https://kubernetes.io/releases/patch-releases/) as of the review date.
 
 Keep `Chart.appVersion` as the human-readable Docker tag. Introduce `image.digest` and render `repository:tag@digest`. A custom tag or digest is an explicit compatibility override, not an implicit promise that all v6 images work. Renovate must update the tag, digest, component inventory, and compatibility tests together. Application updates require review and successful runtime gates; chart semver reflects resulting behavior changes.
 

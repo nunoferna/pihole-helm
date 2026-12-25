@@ -1,20 +1,20 @@
 {
-  "dockerTag": "2026.11.0",
-  "digest": "sha256:66c798d79a95c2691f280329c3611dba1746117c61c9f331907ca35a06a52778",
+  "dockerTag": "2026.12.0",
+  "digest": "sha256:dfc42061ef48df869b8ac128ff7a5d4af021d113419ac1458995f100f870d026",
   "platformDigests": {
-    "linux/amd64": "sha256:52762e1620160b1e8cb3e12c585d0d0b0df901395c2bad6b514db379e526a9fb",
-    "linux/arm64": "sha256:13089e5c4d33c5cd8eb7b011949a380145f3ff1405dea24c81dd54dcb255b792"
+    "linux/amd64": "sha256:3d4c14d3961100456153e97666f25efe873e1762a097c72f9e7cdb8625b6900b",
+    "linux/arm64": "sha256:9834e31efea17a83073ad093cea1b5065610c2144738d7e64a01527baebc30c3"
   },
   "components": {
-    "ftl": "6.9",
-    "core": "6.6",
-    "web": "6.6.1"
+    "ftl": "6.9.1",
+    "core": "6.7",
+    "web": "6.6.2"
   },
   "exporterTag": "v1.4.0",
   "exporterDigest": "sha256:bd849cd5e0f7f89bf38943d7988c5facfd603d9813c4c089fcff8ed121f718bb",
   "runtimeEvidence": {
-    "linux/amd64": "See docs/validation/stable-amd64-policy-final.json and the retained Talos/Cilium staging reports; scope, exact tested state and outcomes are in the reports.",
-    "linux/arm64": "See docs/validation/stable-kubernetes135-arm64.json, stable-kubernetes136-arm64.json, stable-arm64-policy-final.json and stable-kind-ha-recovery.json; scope and outcomes are in each report."
+    "linux/amd64": "Pending validation of 2026.12.0 in the Lint and Test Charts workflow.",
+    "linux/arm64": "Pending validation of 2026.12.0 in the Lint and Test Charts workflow."
   },
   "helmVersions": [
     "3.22.1",
