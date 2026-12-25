@@ -27,12 +27,12 @@ def chart_file(relative):
 
 
 def accepted_manifest_finding(finding, objects):
-    if finding['ID'] == 'KSV014':
+    if finding['ID'] in ('KSV014', 'KSV-0014'):
         workload = next(o for o in objects if o['kind'] == 'StatefulSet')
         name = workload['metadata']['name']
         message = f"Container 'pihole' of StatefulSet '{name}' should set 'securityContext.readOnlyRootFilesystem' to true"
         return finding['Message'] == message
-    if finding['ID'] == 'AVD-KSV-0109':
+    if finding['ID'] in ('AVD-KSV-0109', 'KSV-0109'):
         for artifact in (o for o in objects if o['kind'] == 'ConfigMap' and 'import-lists.sh' in o.get('data', {})):
             data = artifact['data']
             # Accept the scanner's source-code/password-variable false positive
