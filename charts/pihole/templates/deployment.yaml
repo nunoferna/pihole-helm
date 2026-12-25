@@ -90,7 +90,11 @@ spec:
               grep -q 'pihole updateGravity' /crontab.txt
               sed -i 's@pihole updateGravity@/bin/bash /etc/pihole-helm/import-lists.sh --refresh@g' /crontab.txt
     {{- if .Values.policy.requirePinnedLists }}
-              if [ ! -e /etc/pihole/adlists.list ]; then : > /etc/pihole/adlists.list; fi
+              # Pi-hole 2026.12 seeds its default feed only when gravity.db is absent.
+              if [ ! -e /etc/pihole/gravity.db ]; then
+                /opt/pihole/gravity.sh --newdb
+                test -s /etc/pihole/gravity.db
+              fi
     {{- end }}
               exec /usr/bin/start.sh "$@"
             - pihole-start

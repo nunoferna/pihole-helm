@@ -266,6 +266,10 @@ class ChartContract(unittest.TestCase):
         objects = render({"policy": {"owner": "original/release", "requirePinnedLists": True},
                           "pihole": {"lists": {"adlists": [{"address": "https://lists.test/v1.txt", "sha256": "a" * 64}]}}})
         policy = json.loads(find(objects, "ConfigMap")["data"]["policy.json"])
+        startup = container(objects)["command"][2]
+        self.assertIn("if [ ! -e /etc/pihole/gravity.db ]; then", startup)
+        self.assertLess(startup.index("/opt/pihole/gravity.sh --newdb"), startup.index("exec /usr/bin/start.sh"))
+        self.assertNotIn("--newdb", container(render({}))["command"][2])
         self.assertEqual(policy["owner"], "original/release")
         self.assertEqual(environment(objects)["HELM_POLICY_OWNER"]["value"], "original/release")
         def normalize(value):
